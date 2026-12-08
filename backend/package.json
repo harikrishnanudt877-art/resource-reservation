@@ -12,7 +12,8 @@
     "reset:admin-password": "tsx src/scripts/reset-admin-password.ts",
     "seed:departments": "tsx src/scripts/seed-departments.ts",
     "start": "node dist/server.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:admin-smoke": "tsx src/scripts/smoke-admin.ts"
   },
   "keywords": [],
   "author": "",

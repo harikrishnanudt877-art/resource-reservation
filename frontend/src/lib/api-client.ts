@@ -13,6 +13,24 @@ interface RetryableRequest extends InternalAxiosRequestConfig {
   _retry?: boolean
 }
 
+// Reuse one refresh operation when several requests receive 401 at the same time.
+// Refresh tokens rotate on the server, so concurrent refresh calls can invalidate
+// each other's newly issued cookies.
+let refreshPromise: Promise<void> | null = null
+
+function refreshCampusSession(): Promise<void> {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`${apiClient.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true })
+      .then(() => undefined)
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+
+  return refreshPromise
+}
+
 apiClient.interceptors.response.use(undefined, async (error: unknown) => {
   if (!axios.isAxiosError(error)) return Promise.reject(error)
   const request = error.config as RetryableRequest | undefined
@@ -25,9 +43,10 @@ apiClient.interceptors.response.use(undefined, async (error: unknown) => {
   ) {
     return Promise.reject(error)
   }
+
   request._retry = true
   try {
-    await axios.post(`${apiClient.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true })
+    await refreshCampusSession()
     return apiClient(request)
   } catch (refreshError) {
     return Promise.reject(refreshError)
