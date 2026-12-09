@@ -27,11 +27,13 @@ const accessLifetimeMs = 15 * 60 * 1000
 const refreshLifetimeMs = 7 * 24 * 60 * 60 * 1000
 
 // Cross-origin authentication cookie configuration
+
 const cookieBase = {
   httpOnly: true,
   secure: config.nodeEnv === 'production',
   sameSite: config.nodeEnv === 'production' ? 'none' as const : 'lax' as const,
 }
+
 
 const registerSchema = z.object({
   campusId: z.string().regex(/^[a-f\d]{24}$/i),
