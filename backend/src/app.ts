@@ -21,6 +21,8 @@ import { notificationRouter } from './modules/notifications/notification.routes'
 import { dashboardRouter } from './modules/dashboard/dashboard.routes'
 
 export const app = express()
+app.set('trust proxy', 1)
+
 
 app.disable('x-powered-by')
 app.use(helmet())
