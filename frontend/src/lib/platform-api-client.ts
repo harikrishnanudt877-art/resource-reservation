@@ -1,7 +1,8 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 
+// Platform authentication also uses the same-origin Vercel API proxy.
 export const platformApiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? '/api',
+  baseURL: '/api',
   timeout: 10_000,
   withCredentials: true,
   headers: { Accept: 'application/json' },
@@ -26,7 +27,7 @@ platformApiClient.interceptors.response.use(undefined, async (error: unknown) =>
 
   request._platformRetry = true
   try {
-    await axios.post(`${platformApiClient.defaults.baseURL}/platform/auth/refresh`, {}, { withCredentials: true })
+    await axios.post('/api/platform/auth/refresh', {}, { withCredentials: true })
     return platformApiClient(request)
   } catch (refreshError) {
     return Promise.reject(refreshError)
