@@ -1,7 +1,8 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 
+// Use the Vercel same-origin proxy in production and the Vite proxy in local development.
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? '/api',
+  baseURL: '/api',
   timeout: 10_000,
   withCredentials: true,
   headers: {
@@ -27,7 +28,7 @@ apiClient.interceptors.response.use(undefined, async (error: unknown) => {
   }
   request._retry = true
   try {
-    await axios.post(`${apiClient.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true })
+    await axios.post('/api/auth/refresh', {}, { withCredentials: true })
     return apiClient(request)
   } catch (refreshError) {
     return Promise.reject(refreshError)

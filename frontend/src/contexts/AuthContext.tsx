@@ -25,8 +25,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: isPending,
     async signIn(credentials) {
       const response = await apiClient.post<{ data: { user: CampusUser } }>('/auth/login', credentials)
+      // Keep the successful login result; do not invalidate ['auth', 'me'] here.
+      // Doing so immediately calls /auth/me again before the app has settled.
       queryClient.setQueryData(['auth', 'me'], response.data.data.user)
-      await queryClient.invalidateQueries()
     },
     async signOut() {
       try {
