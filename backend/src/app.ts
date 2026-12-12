@@ -57,6 +57,7 @@ app.use(express.urlencoded({ extended: false, limit: '1mb' }))
 app.use(cookieParser())
 
 app.get('/', (_request, response) => {
+  response.setHeader('Cache-Control', 'no-store')
   response.json({
     name: 'CampusSphere API',
     status: 'running',
@@ -64,6 +65,12 @@ app.get('/', (_request, response) => {
   })
 })
 app.use('/api/health', healthRouter)
+// API responses contain campus- and user-specific data. Do not let browsers or
+// shared proxies cache authenticated JSON responses across account sessions.
+app.use('/api', (_request, response, next) => {
+  response.setHeader('Cache-Control', 'private, no-store')
+  next()
+})
 app.use('/api', (_request, response, next) => {
   if (mongoose.connection.readyState !== 1) {
     response.status(503).json({
